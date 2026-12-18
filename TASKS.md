@@ -44,7 +44,8 @@ defined in `CLAUDE.md`. In addition, this project follows:
   - 422: business rule violated (`BusinessRuleException`), e.g. screening in the past, inactive
     movie, seat outside the room, purchase after the screening started.
 - **Test layers:**
-  - Controllers: `@WebMvcTest` + `@MockitoBean`. [web]
+  - Controllers: `@WebMvcTest` + `@MockitoBean`, importing `FixedClockConfiguration` (the error
+    handler needs a `Clock`). [web]
   - Services: plain Mockito. [unit]
   - Repositories / mappings: `@DataJpaTest` + Testcontainers MySQL. [jpa]
   - Full-stack integration (e.g. concurrency): `@SpringBootTest` + Testcontainers, not
@@ -91,7 +92,7 @@ defined in `CLAUDE.md`. In addition, this project follows:
       each exception and checks status and `ApiError` body.
 - [x] springdoc (Swagger UI at `/swagger-ui.html`) and Actuator (`/actuator/health`). Tested [it]:
       `/v3/api-docs` and `/actuator/health` return 200.
-- [ ] `Clock` bean and `cinema.time-zone` property.
+- [x] `Clock` bean and `cinema.time-zone` property.
 - [ ] Playwright for Java dependency and an E2E base class (random port + Testcontainers).
 - [x] Initial `README.md` (documentation, no tests).
 

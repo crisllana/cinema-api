@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-// Common format for all API error responses
+// Common format for all API error responses; the timestamp comes from the app Clock
 public record ApiError(
         LocalDateTime timestamp,
         int status,
@@ -18,14 +18,5 @@ public record ApiError(
         if (details != null) {
             details = Collections.unmodifiableMap(new LinkedHashMap<>(details));
         }
-    }
-
-    public ApiError(int status, String error, String message, String path) {
-        this(LocalDateTime.now(), status, error, message, path, null);
-    }
-
-    public ApiError(
-            int status, String error, String message, String path, Map<String, String> details) {
-        this(LocalDateTime.now(), status, error, message, path, details);
     }
 }
