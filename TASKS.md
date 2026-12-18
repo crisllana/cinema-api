@@ -89,7 +89,7 @@ defined in `CLAUDE.md`. In addition, this project follows:
 - [x] `ApiError` + `GlobalExceptionHandler` ported from `booking-api` (400/404/405/409/500), plus a
       `BusinessRuleException` mapped to 422. Tested [web] with a test-only controller that throws
       each exception and checks status and `ApiError` body.
-- [ ] springdoc (Swagger UI at `/swagger-ui.html`) and Actuator (`/actuator/health`). Tested [it]:
+- [x] springdoc (Swagger UI at `/swagger-ui.html`) and Actuator (`/actuator/health`). Tested [it]:
       `/v3/api-docs` and `/actuator/health` return 200.
 - [ ] `Clock` bean and `cinema.time-zone` property.
 - [ ] Playwright for Java dependency and an E2E base class (random port + Testcontainers).
