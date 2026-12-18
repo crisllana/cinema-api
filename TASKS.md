@@ -86,7 +86,7 @@ defined in `CLAUDE.md`. In addition, this project follows:
       with `git add -f .mvn/wrapper/maven-wrapper.properties`, because `~/.gitignore_global` ignores `.mvn`).
 - [x] `compose.yaml` with local MySQL 8, `application.properties`, `.gitignore`, `CLAUDE.md`.
 - [x] Testcontainers configuration and `contextLoads` test.
-- [ ] `ApiError` + `GlobalExceptionHandler` ported from `booking-api` (400/404/405/409/500), plus a
+- [x] `ApiError` + `GlobalExceptionHandler` ported from `booking-api` (400/404/405/409/500), plus a
       `BusinessRuleException` mapped to 422. Tested [web] with a test-only controller that throws
       each exception and checks status and `ApiError` body.
 - [ ] springdoc (Swagger UI at `/swagger-ui.html`) and Actuator (`/actuator/health`). Tested [it]:

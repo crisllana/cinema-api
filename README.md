@@ -30,19 +30,38 @@ Every error returns the same body:
 
 ```json
 {
+  "timestamp": "2026-12-18T18:02:11",
   "status": 409,
   "error": "Conflict",
   "message": "Seat 5-7 is already sold",
-  "path": "/purchases"
+  "path": "/purchases",
+  "details": null
+}
+```
+
+`details` is only filled for validation errors, with one message per invalid field:
+
+```json
+{
+  "timestamp": "2026-12-18T18:02:11",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Invalid input data",
+  "path": "/movies",
+  "details": { "title": "Title is required", "durationMinutes": "Duration must be positive" }
 }
 ```
 
 | Status | When |
 |---|---|
-| 400 | Malformed request or validation error (missing fields, invalid email, bad query params) |
-| 404 | Resource not found |
+| 400 | Malformed JSON, validation error (missing fields, invalid email), wrong parameter type |
+| 404 | Resource not found, or no endpoint matches the URL |
+| 405 | The endpoint exists but not for this HTTP method |
 | 409 | Conflict: duplicate title/room name, overlapping screening, seat already sold |
 | 422 | Business rule: screening in the past, inactive movie, seat outside the room, purchase after start |
+| 500 | Unexpected error (logged on the server; no internal details are returned) |
+
+Other standard HTTP errors (e.g. 415 Unsupported Media Type) keep their status code.
 
 ### Endpoints
 
