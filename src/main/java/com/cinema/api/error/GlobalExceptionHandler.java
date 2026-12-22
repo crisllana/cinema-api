@@ -1,6 +1,8 @@
 package com.cinema.api.error;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -22,6 +24,12 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    private final Clock clock;
+
+    public GlobalExceptionHandler(Clock clock) {
+        this.clock = clock;
+    }
 
     // 404 - A domain resource (movie, screening...) does not exist
     @ExceptionHandler(NotFoundException.class)
@@ -106,7 +114,13 @@ public class GlobalExceptionHandler {
         String error =
                 httpStatus != null ? httpStatus.getReasonPhrase() : String.valueOf(status.value());
         ApiError body =
-                new ApiError(status.value(), error, message, request.getRequestURI(), details);
+                new ApiError(
+                        LocalDateTime.now(clock),
+                        status.value(),
+                        error,
+                        message,
+                        request.getRequestURI(),
+                        details);
         return ResponseEntity.status(status).body(body);
     }
 }

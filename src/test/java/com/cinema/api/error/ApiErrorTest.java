@@ -3,11 +3,14 @@ package com.cinema.api.error;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ApiErrorTest {
+
+    private static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 18, 18, 0);
 
     @Test
     void details_mapModifiedAfterCreation_keepsUnmodifiableCopyInOrder() {
@@ -16,7 +19,7 @@ class ApiErrorTest {
         original.put("durationMinutes", "Duration must be positive");
 
         ApiError error =
-                new ApiError(400, "Bad Request", "Invalid input data", "/movies", original);
+                new ApiError(NOW, 400, "Bad Request", "Invalid input data", "/movies", original);
         original.put("genre", "Genre is required");
 
         assertThat(error.details())
@@ -29,15 +32,9 @@ class ApiErrorTest {
 
     @Test
     void details_null_staysNull() {
-        ApiError error = new ApiError(404, "Not Found", "Resource not found", "/movies/1");
+        ApiError error =
+                new ApiError(NOW, 404, "Not Found", "Resource not found", "/movies/1", null);
 
         assertThat(error.details()).isNull();
-    }
-
-    @Test
-    void constructor_withoutTimestamp_setsCurrentTimestamp() {
-        ApiError error = new ApiError(404, "Not Found", "Resource not found", "/movies/1");
-
-        assertThat(error.timestamp()).isNotNull();
     }
 }
