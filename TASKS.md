@@ -28,31 +28,13 @@ Only the project setup and the demo data are purely technical tasks.
 
 ## Conventions
 
-The Git workflow (branch per task, conventional commits, PR) and the testing requirements are
-defined in `CLAUDE.md`. In addition, this project follows:
-- **All code in English:** classes, fields, tables, endpoints, API error messages and test names,
-  following the `method_scenario_expectedResult` pattern, e.g. `purchase_seatAlreadySold_throwsConflict`.
-- **Before each commit:** a green `./mvnw verify` (tests + Spotless + SpotBugs).
-- **Time:** all code that needs "now" uses an injected `java.time.Clock`; tests use `Clock.fixed`.
-  Cinema time zone is configurable (`cinema.time-zone`, default `Europe/Madrid`).
-- **Error codes:**
-  - 400: malformed request or Bean Validation failure (missing fields, invalid email, invalid
-    query parameters, 0 or more than 10 seats, repeated seats in the same request).
-  - 404: resource not found.
-  - 409: conflict with existing data (duplicate title or room name, overlapping screening, seat
-    already sold).
-  - 422: business rule violated (`BusinessRuleException`), e.g. screening in the past, inactive
-    movie, seat outside the room, purchase after the screening started.
-- **Test layers:**
-  - Controllers: `@WebMvcTest` + `@MockitoBean`, importing `FixedClockConfiguration` (the error
-    handler needs a `Clock`). [web]
-  - Services: plain Mockito. [unit]
-  - Repositories / mappings: `@DataJpaTest` + Testcontainers MySQL. [jpa]
-  - Full-stack integration (e.g. concurrency): `@SpringBootTest` + Testcontainers, not
-    transactional. [it]
-  - UI: Playwright for Java against `@SpringBootTest(webEnvironment = RANDOM_PORT)` + Testcontainers. [e2e]
-  - Assertions: AssertJ.
-  - Visual styling (colors, spacing) is not tested automatically; it is checked manually.
+Project rules (commands, Git, testing) are in `CLAUDE.md`, code rules in `.claude/rules/`, and the
+API conventions and error codes in `README.md`. Two that shape this plan:
+- **Time:** "now" comes from an injected `Clock`, in the cinema time zone (`cinema.time-zone`,
+  default `Europe/Madrid`), so every time rule below is testable.
+- **Test layers:** each acceptance criterion names its layer in brackets: `[unit]`, `[web]`,
+  `[jpa]`, `[it]` or `[e2e]` (setup in `.claude/rules/tests.md`). Visual styling is checked
+  manually, not tested.
 
 ## Domain model (schema versioned with Flyway)
 
@@ -64,21 +46,10 @@ defined in `CLAUDE.md`. In addition, this project follows:
 - `tickets`: id, purchase_id, screening_id, seat_row, seat_number, price.
   Unique on `(screening_id, seat_row, seat_number)`, so a seat can never be sold twice.
 
-## Endpoints (draft)
+## Endpoints
 
-| Method | Path | Description | Use case |
-|---|---|---|---|
-| GET | `/movies`, `/movies/{id}` | Active movies | UC-01, UC-07 |
-| POST/PUT/DELETE | `/movies[/{id}]` | Manage movies (DELETE is a soft delete) | UC-01 |
-| GET | `/movies/{id}/screenings?from=&to=` | Upcoming screenings of a movie | UC-07 |
-| GET/POST | `/rooms` | Manage rooms | UC-02 |
-| POST | `/screenings` | Schedule a screening | UC-03 |
-| GET | `/screenings/{id}` | Screening details | UC-08 |
-| GET | `/screenings/{id}/seats` | Seat map with free and sold seats | UC-08 |
-| GET | `/billboard?date=2026-12-18` | Movies with their screenings on that day (default today) | UC-05 |
-| GET | `/billboard/dates?from=&to=` | Days that have screenings (to highlight them in the calendar) | UC-06 |
-| POST | `/purchases` | Buy tickets for a screening | UC-09 |
-| GET | `/purchases/{id}` | Purchase with its tickets | UC-09 |
+The endpoint list, with request and response examples, is in `README.md`. Each use case below
+names the endpoints it delivers.
 
 ## Tasks
 
