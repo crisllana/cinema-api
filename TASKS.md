@@ -128,10 +128,8 @@ what to watch.*
 - Implementation:
   - [ ] `BillboardService`, `BillboardController`.
   - [ ] Base layout and styles (header, responsive grid of movie cards) and billboard page.
-  - [ ] E2E test setup: a base class running the app on a random port with Testcontainers and a
-        browser. Playwright for Java does not support macOS 12 (its browsers and bundled
-        Node.js refuse to run there), so either develop on a supported system or use Selenium
-        with a browser in a Testcontainers Docker container.
+  - [ ] E2E test setup: choose the browser test tool and add a base class running the app on a
+        random port with Testcontainers and a browser.
 
 ### 7. UC-06 Customer picks another day in the calendar (`feature/7-billboard-calendar`)
 *As a customer I want a small calendar to change the day so that I can plan which day to go.*
