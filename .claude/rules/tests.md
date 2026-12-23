@@ -15,7 +15,7 @@ tests (`error/GlobalExceptionHandlerTest`, `config/ClockConfigTest`,
 | `[web]` | `@WebMvcTest` + `@MockitoBean` + `@Import(FixedClockConfiguration.class)` (the error handler needs a `Clock`) |
 | `[jpa]` | `@DataJpaTest` + `@Import(TestcontainersConfiguration.class)`: real MySQL, never H2 |
 | `[it]` | `@SpringBootTest` + `TestcontainersConfiguration`, **not** `@Transactional` |
-| `[e2e]` | Playwright against `@SpringBootTest(webEnvironment = RANDOM_PORT)`; locate elements by role or text |
+| `[e2e]` | Not set up yet (task 6): `@SpringBootTest(webEnvironment = RANDOM_PORT)` + a browser; locate elements by role or text |
 
 - Names: `method_scenario_expectedResult` (`purchase_seatAlreadySold_throwsConflict`).
   Assertions with AssertJ.

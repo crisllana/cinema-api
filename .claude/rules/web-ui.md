@@ -20,5 +20,5 @@ Boot serves these files as they are at `http://localhost:8080`.
   are, without converting with the browser's time zone.
 - **Texts in English.** Build content with `textContent` or DOM methods, not `innerHTML` with
   API data (movie titles and synopses are user-entered).
-- Use semantic elements and accessible names (`<button>`, `aria-label`) so the Playwright tests
+- Use semantic elements and accessible names (`<button>`, `aria-label`) so the browser (E2E) tests
   can find elements by role or text.

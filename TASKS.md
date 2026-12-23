@@ -6,7 +6,7 @@ tickets choosing their seats. Backed by a REST API and a MySQL database. Built o
 `booking-api`.
 
 **Stack:** Java 21, Maven (wrapper), Spring Boot 4.1, MySQL 8, Flyway, springdoc (Swagger UI),
-Testcontainers, Playwright for Java (E2E). **UI:** static HTML/CSS/JavaScript served by Spring Boot
+Testcontainers; browser (E2E) tests chosen with the first UI page (task 6). **UI:** static HTML/CSS/JavaScript served by Spring Boot
 from `src/main/resources/static`, calling the REST API with `fetch` (no separate frontend build).
 
 ## Actors
@@ -64,7 +64,6 @@ names the endpoints it delivers.
 - [x] springdoc (Swagger UI at `/swagger-ui.html`) and Actuator (`/actuator/health`). Tested [it]:
       `/v3/api-docs` and `/actuator/health` return 200.
 - [x] `Clock` bean and `cinema.time-zone` property.
-- [ ] Playwright for Java dependency and an E2E base class (random port + Testcontainers).
 - [x] Initial `README.md` (documentation, no tests).
 
 ### 2. UC-01 Manager maintains the movie catalogue (`feature/2-manage-movies`)
@@ -129,6 +128,10 @@ what to watch.*
 - Implementation:
   - [ ] `BillboardService`, `BillboardController`.
   - [ ] Base layout and styles (header, responsive grid of movie cards) and billboard page.
+  - [ ] E2E test setup: a base class running the app on a random port with Testcontainers and a
+        browser. Playwright for Java does not support macOS 12 (its browsers and bundled
+        Node.js refuse to run there), so either develop on a supported system or use Selenium
+        with a browser in a Testcontainers Docker container.
 
 ### 7. UC-06 Customer picks another day in the calendar (`feature/7-billboard-calendar`)
 *As a customer I want a small calendar to change the day so that I can plan which day to go.*
