@@ -21,8 +21,15 @@ docker compose up -d          # MySQL 8
 > in [`TASKS.md`](TASKS.md) and will be updated as each use case is delivered. Once implemented,
 > Swagger UI is the source of truth.
 
-All bodies are JSON. Dates use ISO-8601 (`2026-12-18`, `2026-12-18T20:30:00`) in the cinema time
-zone (`Europe/Madrid` by default). Prices are decimals (`8.50`).
+Conventions for every endpoint:
+
+- JSON bodies with camelCase fields. Dates in ISO-8601 without offset, in the cinema time zone
+  (`Europe/Madrid` by default): `2026-12-18`, `2026-12-18T20:30:00`. Prices as decimals (`8.50`).
+- `200` read/update, `201` create (with a `Location` header), `204` delete.
+- Lists are plain arrays; an empty result is `[]` with `200`, never `404`.
+- `from` / `to` ranges are inclusive; missing, reversed or too long ranges return `400`.
+- Withdrawn movies (soft-deleted) behave as missing (`404`) everywhere except when scheduling,
+  where an inactive movie returns `422`.
 
 ### Errors
 
@@ -54,7 +61,7 @@ Every error returns the same body:
 
 | Status | When |
 |---|---|
-| 400 | Malformed JSON, validation error (missing fields, invalid email), wrong parameter type |
+| 400 | Malformed JSON, validation error (missing fields, invalid email, 0 or more than 10 seats, repeated seats), wrong parameter type |
 | 404 | Resource not found, or no endpoint matches the URL |
 | 405 | The endpoint exists but not for this HTTP method |
 | 409 | Conflict: duplicate title/room name, overlapping screening, seat already sold |
@@ -62,6 +69,10 @@ Every error returns the same body:
 | 500 | Unexpected error (logged on the server; no internal details are returned) |
 
 Other standard HTTP errors (e.g. 415 Unsupported Media Type) keep their status code.
+
+To choose between 409 and 422: if the request would succeed with different *existing data*, it
+is 409; if it is well-formed but not allowed by a rule or *at this time*, it is 422. Messages are
+in English, name the thing concerned and are safe to show in the UI (`Movie 12 not found`).
 
 ### Endpoints
 
