@@ -74,11 +74,11 @@ cinema is showing.*
   - [x] Missing or invalid fields (empty title, duration ≤ 0, …) return 400 with the field errors. [web]
   - [x] A title that already exists returns 409. [unit, jpa]
   - [x] Editing a movie changes its data; an unknown id returns 404. [web, unit]
-  - [ ] Deleting a movie hides it from `GET /movies` and `GET /movies/{id}` (404) but keeps the row
+  - [x] Deleting a movie hides it from `GET /movies` and `GET /movies/{id}` (404) but keeps the row
         (`active = false`). [unit, jpa]
 - Implementation:
   - [x] Migration `V1__create_movies.sql`, `Movie` entity, `MovieRepository`.
-  - [ ] `MovieService`, `MovieController`, DTOs with Bean Validation, `MovieNotFoundException` → 404.
+  - [x] `MovieService`, `MovieController`, DTOs with Bean Validation, `MovieNotFoundException` → 404.
 
 ### 3. UC-02 Manager sets up the rooms (`feature/3-manage-rooms`)
 *As a manager I want to register the cinema rooms with their seat layout so that screenings can be
