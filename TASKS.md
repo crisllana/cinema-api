@@ -72,7 +72,7 @@ cinema is showing.*
 - AC:
   - [x] Creating a valid movie returns 201 with its data and it appears in `GET /movies`. [web, unit, jpa]
   - [x] Missing or invalid fields (empty title, duration ≤ 0, …) return 400 with the field errors. [web]
-  - [ ] A title that already exists returns 409. [unit, jpa]
+  - [x] A title that already exists returns 409. [unit, jpa]
   - [ ] Editing a movie changes its data; an unknown id returns 404. [web, unit]
   - [ ] Deleting a movie hides it from `GET /movies` and `GET /movies/{id}` (404) but keeps the row
         (`active = false`). [unit, jpa]
