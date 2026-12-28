@@ -27,8 +27,7 @@ public class MovieService {
 
     @Transactional
     public MovieResponse update(long id, MovieRequest request) {
-        Movie movie =
-                movies.findByIdAndActiveTrue(id).orElseThrow(() -> new MovieNotFoundException(id));
+        Movie movie = findActiveMovie(id);
         if (movies.existsByTitleAndIdNot(request.title(), id)) {
             throw new MovieTitleAlreadyExistsException(request.title());
         }
@@ -52,6 +51,21 @@ public class MovieService {
     private static boolean violates(DataIntegrityViolationException ex, String constraint) {
         String message = ex.getMostSpecificCause().getMessage();
         return message != null && message.contains(constraint);
+    }
+
+    @Transactional(readOnly = true)
+    public MovieResponse findById(long id) {
+        return MovieResponse.from(findActiveMovie(id));
+    }
+
+    // Soft delete: the row stays, with active = false
+    @Transactional
+    public void withdraw(long id) {
+        findActiveMovie(id).withdraw();
+    }
+
+    private Movie findActiveMovie(long id) {
+        return movies.findByIdAndActiveTrue(id).orElseThrow(() -> new MovieNotFoundException(id));
     }
 
     @Transactional(readOnly = true)

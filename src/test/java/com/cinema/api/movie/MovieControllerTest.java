@@ -2,11 +2,15 @@ package com.cinema.api.movie;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -205,6 +209,42 @@ class MovieControllerTest {
     private ResultActions putMovie(long id, String json) throws Exception {
         return mockMvc.perform(
                 put("/movies/{id}", id).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    @Test
+    void findById_activeMovie_returns200WithMovie() throws Exception {
+        when(movieService.findById(7L)).thenReturn(DUNE);
+
+        mockMvc.perform(get("/movies/7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.title").value("Dune: Part Two"));
+    }
+
+    @Test
+    void findById_unknownOrWithdrawnMovie_returns404() throws Exception {
+        when(movieService.findById(99L)).thenThrow(new MovieNotFoundException(99));
+
+        mockMvc.perform(get("/movies/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Movie 99 not found"));
+    }
+
+    @Test
+    void withdraw_activeMovie_returns204WithoutBody() throws Exception {
+        mockMvc.perform(delete("/movies/7"))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+        verify(movieService).withdraw(7L);
+    }
+
+    @Test
+    void withdraw_unknownOrWithdrawnMovie_returns404() throws Exception {
+        doThrow(new MovieNotFoundException(99)).when(movieService).withdraw(99L);
+
+        mockMvc.perform(delete("/movies/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Movie 99 not found"));
     }
 
     private ResultActions postMovie(String json) throws Exception {

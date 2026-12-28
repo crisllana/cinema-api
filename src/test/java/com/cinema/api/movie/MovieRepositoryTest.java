@@ -7,6 +7,7 @@ import com.cinema.api.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +18,7 @@ class MovieRepositoryTest {
 
     @Autowired private MovieRepository movies;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private TestEntityManager entityManager;
 
     @Test
     void save_validMovie_storesItActiveWithGeneratedId() {
@@ -84,6 +86,38 @@ class MovieRepositoryTest {
 
         assertThat(movies.findByIdAndActiveTrue(active.getId())).isPresent();
         assertThat(movies.findByIdAndActiveTrue(withdrawn.getId())).isEmpty();
+    }
+
+    @Test
+    void withdraw_activeMovie_keepsRowButHidesItFromActiveQueries() {
+        Movie dune = movies.saveAndFlush(movie("Dune"));
+
+        dune.withdraw();
+        movies.flush();
+        entityManager.clear();
+
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM movies", Integer.class)).isEqualTo(1);
+        assertThat(activeColumn(dune.getId())).isFalse();
+        assertThat(movies.findByIdAndActiveTrue(dune.getId())).isEmpty();
+        assertThat(movies.findByActiveTrueOrderByTitleAsc()).isEmpty();
+    }
+
+    @Test
+    void update_movieWithdrawnMeanwhile_doesNotReactivateIt() {
+        Long id = movies.saveAndFlush(movie("Dune")).getId();
+        entityManager.clear();
+        Movie loaded = movies.findById(id).orElseThrow();
+        // A concurrent DELETE commits after this edit loaded the movie
+        jdbc.update("UPDATE movies SET active = FALSE WHERE id = ?", id);
+
+        loaded.update("Dune: Part Two", "Synopsis", "Drama", 166, "12", null);
+        movies.saveAndFlush(loaded);
+
+        assertThat(activeColumn(id)).isFalse();
+    }
+
+    private Boolean activeColumn(Long id) {
+        return jdbc.queryForObject("SELECT active FROM movies WHERE id = ?", Boolean.class, id);
     }
 
     private static Movie movie(String title) {

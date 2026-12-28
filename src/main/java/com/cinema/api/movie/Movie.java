@@ -6,10 +6,14 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.DynamicUpdate;
 
-// A movie in the catalogue; withdrawn movies stay in the table with active = false
+// A movie in the catalogue; withdrawn movies stay in the table with active = false.
+// @DynamicUpdate: an edit only writes the columns it changed, so it can never write
+// active = true over a withdrawal that committed in the meantime.
 @Entity
 @Table(name = "movies")
+@DynamicUpdate
 public class Movie {
 
     @Id
@@ -68,6 +72,10 @@ public class Movie {
         this.durationMinutes = durationMinutes;
         this.ageRating = ageRating;
         this.posterUrl = posterUrl;
+    }
+
+    public void withdraw() {
+        this.active = false;
     }
 
     public Long getId() {
