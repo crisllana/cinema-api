@@ -1,0 +1,89 @@
+package com.cinema.api.movie;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+// A movie in the catalogue; withdrawn movies stay in the table with active = false
+@Entity
+@Table(name = "movies")
+public class Movie {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 200)
+    private String title;
+
+    @Column(columnDefinition = "TEXT")
+    private String synopsis;
+
+    @Column(nullable = false, length = 50)
+    private String genre;
+
+    @Column(name = "duration_minutes", nullable = false)
+    private int durationMinutes;
+
+    @Column(name = "age_rating", nullable = false, length = 10)
+    private String ageRating;
+
+    @Column(name = "poster_url", length = 500)
+    private String posterUrl;
+
+    @Column(nullable = false)
+    private boolean active = true;
+
+    // For JPA
+    protected Movie() {}
+
+    public Movie(
+            String title,
+            String synopsis,
+            String genre,
+            int durationMinutes,
+            String ageRating,
+            String posterUrl) {
+        this.title = title;
+        this.synopsis = synopsis;
+        this.genre = genre;
+        this.durationMinutes = durationMinutes;
+        this.ageRating = ageRating;
+        this.posterUrl = posterUrl;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getSynopsis() {
+        return synopsis;
+    }
+
+    public String getGenre() {
+        return genre;
+    }
+
+    public int getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public String getAgeRating() {
+        return ageRating;
+    }
+
+    public String getPosterUrl() {
+        return posterUrl;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+}
