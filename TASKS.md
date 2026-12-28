@@ -79,6 +79,8 @@ cinema is showing.*
 - Implementation:
   - [x] Migration `V1__create_movies.sql`, `Movie` entity, `MovieRepository`.
   - [x] `MovieService`, `MovieController`, DTOs with Bean Validation, `MovieNotFoundException` → 404.
+  - [x] Optimistic locking (`@Version`, migration `V2__add_movies_version.sql`): a change made
+        concurrently by another request returns 409 instead of being lost.
 
 ### 3. UC-02 Manager sets up the rooms (`feature/3-manage-rooms`)
 *As a manager I want to register the cinema rooms with their seat layout so that screenings can be
@@ -88,7 +90,7 @@ scheduled in them and customers can choose seats.*
   - [ ] Rows or seats per row ≤ 0 (or above a configured maximum) return 400. [web]
   - [ ] A room name that already exists returns 409. [unit, jpa]
 - Implementation:
-  - [ ] Migration `V2__create_rooms.sql`, `Room` entity, repository, service, controller.
+  - [ ] Migration `V3__create_rooms.sql`, `Room` entity, repository, service, controller.
 
 ### 4. UC-03 Manager schedules a screening (`feature/4-schedule-screening`)
 *As a manager I want to schedule a movie in a room at a given time and price so that customers can
@@ -103,7 +105,7 @@ buy tickets for it.*
   - [ ] Price ≤ 0 or missing returns 400. [web]
   - [ ] `GET /screenings/{id}` returns movie, room, times and price; unknown id returns 404. [web, unit]
 - Implementation:
-  - [ ] Migration `V3__create_screenings.sql`, `Screening` entity, repository with the overlap query.
+  - [ ] Migration `V4__create_screenings.sql`, `Screening` entity, repository with the overlap query.
   - [ ] `ScreeningService`, `ScreeningController`.
 
 ### 5. Demo data (`feature/5-demo-data`) — technical
@@ -187,7 +189,7 @@ sit and how much I will pay.*
         409. [it, concurrent threads with a `CountDownLatch`]
   - [ ] `GET /purchases/{id}` returns the purchase with its tickets; unknown id returns 404. [web, unit]
 - Implementation:
-  - [ ] Migration `V4__create_purchases_and_tickets.sql`, `Purchase` and `Ticket` entities.
+  - [ ] Migration `V5__create_purchases_and_tickets.sql`, `Purchase` and `Ticket` entities.
   - [ ] `PurchaseService` with pessimistic lock on the screening (`SELECT … FOR UPDATE`); the unique
         constraint on tickets is the last safety net.
   - [ ] `PurchaseController`, checkout form and confirmation page.

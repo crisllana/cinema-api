@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +51,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleBusinessRule(
             BusinessRuleException ex, HttpServletRequest request) {
         return build(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), request, null);
+    }
+
+    // 409 - Another request changed the same row between this request's read and its write
+    // (optimistic locking with @Version); retrying with fresh data usually succeeds
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleOptimisticLock(
+            OptimisticLockingFailureException ex, HttpServletRequest request) {
+        return build(
+                HttpStatus.CONFLICT,
+                "The resource was modified by another request; reload it and try again",
+                request,
+                null);
     }
 
     // 404 - No endpoint matches the URL

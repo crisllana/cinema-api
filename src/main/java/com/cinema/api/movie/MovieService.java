@@ -58,10 +58,13 @@ public class MovieService {
         return MovieResponse.from(findActiveMovie(id));
     }
 
-    // Soft delete: the row stays, with active = false
+    // Soft delete: the row stays, with active = false. Flushed here so that a concurrent change
+    // (stale version) fails inside this call rather than at commit.
     @Transactional
     public void withdraw(long id) {
-        findActiveMovie(id).withdraw();
+        Movie movie = findActiveMovie(id);
+        movie.withdraw();
+        movies.saveAndFlush(movie);
     }
 
     private Movie findActiveMovie(long id) {

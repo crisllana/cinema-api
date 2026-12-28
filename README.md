@@ -65,7 +65,7 @@ Every error returns the same body:
 | 400 | Malformed JSON, validation error (missing fields, invalid email, 0 or more than 10 seats, repeated seats), wrong parameter type |
 | 404 | Resource not found, or no endpoint matches the URL |
 | 405 | The endpoint exists but not for this HTTP method |
-| 409 | Conflict: duplicate title/room name, overlapping screening, seat already sold |
+| 409 | Conflict: duplicate title/room name, overlapping screening, seat already sold, or the resource was changed by another request at the same time (reload and retry) |
 | 422 | Business rule: screening in the past, inactive movie, seat outside the room, purchase after start |
 | 500 | Unexpected error (logged on the server; no internal details are returned) |
 
@@ -119,7 +119,8 @@ Response: the movie with `id` and `"active": true`. Errors: `400` invalid fields
 **PUT /movies/{id}** → `200 OK`, same body as POST. Errors: `400`, `404`, `409`.
 
 **DELETE /movies/{id}** → `204 No Content`. The movie disappears from the API and billboard, but
-is kept in the database. Error: `404`.
+is kept in the database. Errors: `404`, `409` if another request changed the movie at the same
+time (reload and retry).
 
 **GET /movies/{id}/screenings?from=2026-12-18&to=2026-12-31** → `200 OK`
 

@@ -3,6 +3,7 @@ package com.cinema.api.error;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,11 +15,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -47,6 +50,20 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.error").value("Conflict"))
                 .andExpect(jsonPath("$.message").value("Item 1 already exists"))
                 .andExpect(jsonPath("$.path").value("/test/items/1/duplicate"));
+    }
+
+    @Test
+    void handleOptimisticLock_concurrentModification_returns409() throws Exception {
+        mockMvc.perform(put("/test/items/1"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Conflict"))
+                .andExpect(
+                        jsonPath("$.message")
+                                .value(
+                                        "The resource was modified by another request; reload"
+                                                + " it and try again"))
+                .andExpect(jsonPath("$.path").value("/test/items/1"));
     }
 
     @Test
@@ -159,6 +176,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/items/{id}")
         String getItem(@PathVariable long id) {
             throw new ItemNotFoundException(id);
+        }
+
+        @PutMapping("/test/items/{id}")
+        String updateItem(@PathVariable long id) {
+            throw new OptimisticLockingFailureException("Row was updated by another transaction");
         }
 
         @PostMapping("/test/items/{id}/duplicate")

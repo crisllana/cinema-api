@@ -6,11 +6,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import org.hibernate.annotations.DynamicUpdate;
 
 // A movie in the catalogue; withdrawn movies stay in the table with active = false.
-// @DynamicUpdate: an edit only writes the columns it changed, so it can never write
-// active = true over a withdrawal that committed in the meantime.
+// @Version: a write based on a stale read (another request changed the movie after it was
+// loaded) fails and becomes a 409. @DynamicUpdate: an edit only writes the columns it changed.
 @Entity
 @Table(name = "movies")
 @DynamicUpdate
@@ -41,25 +42,14 @@ public class Movie {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Version
+    @Column(nullable = false)
+    private long version;
+
     // For JPA
     protected Movie() {}
 
     public Movie(
-            String title,
-            String synopsis,
-            String genre,
-            int durationMinutes,
-            String ageRating,
-            String posterUrl) {
-        this.title = title;
-        this.synopsis = synopsis;
-        this.genre = genre;
-        this.durationMinutes = durationMinutes;
-        this.ageRating = ageRating;
-        this.posterUrl = posterUrl;
-    }
-
-    public void update(
             String title,
             String synopsis,
             String genre,
@@ -108,5 +98,29 @@ public class Movie {
 
     public boolean isActive() {
         return active;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setSynopsis(String synopsis) {
+        this.synopsis = synopsis;
+    }
+
+    public void setGenre(String genre) {
+        this.genre = genre;
+    }
+
+    public void setDurationMinutes(int durationMinutes) {
+        this.durationMinutes = durationMinutes;
+    }
+
+    public void setAgeRating(String ageRating) {
+        this.ageRating = ageRating;
+    }
+
+    public void setPosterUrl(String posterUrl) {
+        this.posterUrl = posterUrl;
     }
 }

@@ -11,6 +11,7 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
@@ -103,17 +104,53 @@ class MovieRepositoryTest {
     }
 
     @Test
-    void update_movieWithdrawnMeanwhile_doesNotReactivateIt() {
+    void saveAndFlush_eachWrite_incrementsVersion() {
+        Movie dune = movies.saveAndFlush(movie("Dune"));
+        assertThat(versionColumn(dune.getId())).isZero();
+
+        dune.setTitle("Dune: Part Two");
+        movies.saveAndFlush(dune);
+        assertThat(versionColumn(dune.getId())).isEqualTo(1);
+
+        dune.withdraw();
+        movies.saveAndFlush(dune);
+        assertThat(versionColumn(dune.getId())).isEqualTo(2);
+    }
+
+    @Test
+    void update_movieWithdrawnMeanwhile_failsAndKeepsItWithdrawn() {
         Long id = movies.saveAndFlush(movie("Dune")).getId();
         entityManager.clear();
         Movie loaded = movies.findById(id).orElseThrow();
         // A concurrent DELETE commits after this edit loaded the movie
-        jdbc.update("UPDATE movies SET active = FALSE WHERE id = ?", id);
+        jdbc.update("UPDATE movies SET active = FALSE, version = version + 1 WHERE id = ?", id);
 
-        loaded.update("Dune: Part Two", "Synopsis", "Drama", 166, "12", null);
-        movies.saveAndFlush(loaded);
+        loaded.setTitle("Dune: Part Two");
 
+        assertThatThrownBy(() -> movies.saveAndFlush(loaded))
+                .isInstanceOf(ObjectOptimisticLockingFailureException.class);
         assertThat(activeColumn(id)).isFalse();
+    }
+
+    @Test
+    void withdraw_movieEditedMeanwhile_failsAndKeepsTheEdit() {
+        Long id = movies.saveAndFlush(movie("Dune")).getId();
+        entityManager.clear();
+        Movie loaded = movies.findById(id).orElseThrow();
+        // A concurrent PUT commits after this DELETE loaded the movie
+        jdbc.update(
+                "UPDATE movies SET title = 'Dune: Part Two', version = version + 1 WHERE id = ?",
+                id);
+
+        loaded.withdraw();
+
+        assertThatThrownBy(() -> movies.saveAndFlush(loaded))
+                .isInstanceOf(ObjectOptimisticLockingFailureException.class);
+        assertThat(activeColumn(id)).isTrue();
+    }
+
+    private Long versionColumn(Long id) {
+        return jdbc.queryForObject("SELECT version FROM movies WHERE id = ?", Long.class, id);
     }
 
     private Boolean activeColumn(Long id) {
