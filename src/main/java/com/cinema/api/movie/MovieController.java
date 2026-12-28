@@ -1,6 +1,7 @@
 package com.cinema.api.movie;
 
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,7 @@ public class MovieController {
 
     @Operation(summary = "Add a movie to the catalogue")
     @PostMapping
-    public ResponseEntity<MovieResponse> create(@RequestBody MovieRequest request) {
+    public ResponseEntity<MovieResponse> create(@Valid @RequestBody MovieRequest request) {
         MovieResponse created = movieService.create(request);
         URI location =
                 ServletUriComponentsBuilder.fromCurrentRequest()
