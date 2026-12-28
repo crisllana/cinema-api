@@ -108,7 +108,7 @@ class MovieRepositoryTest {
         Movie dune = movies.saveAndFlush(movie("Dune"));
         assertThat(versionColumn(dune.getId())).isZero();
 
-        dune.update("Dune: Part Two", "Synopsis", "Drama", 166, "12", null);
+        dune.setTitle("Dune: Part Two");
         movies.saveAndFlush(dune);
         assertThat(versionColumn(dune.getId())).isEqualTo(1);
 
@@ -125,7 +125,7 @@ class MovieRepositoryTest {
         // A concurrent DELETE commits after this edit loaded the movie
         jdbc.update("UPDATE movies SET active = FALSE, version = version + 1 WHERE id = ?", id);
 
-        loaded.update("Dune: Part Two", "Synopsis", "Drama", 166, "12", null);
+        loaded.setTitle("Dune: Part Two");
 
         assertThatThrownBy(() -> movies.saveAndFlush(loaded))
                 .isInstanceOf(ObjectOptimisticLockingFailureException.class);

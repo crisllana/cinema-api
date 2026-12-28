@@ -75,13 +75,7 @@ class MovieConcurrencyTest {
                                             transactionB.executeWithoutResult(
                                                     s -> movieService.withdraw(id));
 
-                                            stale.update(
-                                                    "Dune: Part One",
-                                                    "Synopsis",
-                                                    "Drama",
-                                                    155,
-                                                    "12",
-                                                    null);
+                                            stale.setTitle("Dune: Part One");
                                             movies.saveAndFlush(stale);
                                         }))
                 .isInstanceOf(OptimisticLockingFailureException.class);

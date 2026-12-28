@@ -64,21 +64,6 @@ public class Movie {
         this.posterUrl = posterUrl;
     }
 
-    public void update(
-            String title,
-            String synopsis,
-            String genre,
-            int durationMinutes,
-            String ageRating,
-            String posterUrl) {
-        this.title = title;
-        this.synopsis = synopsis;
-        this.genre = genre;
-        this.durationMinutes = durationMinutes;
-        this.ageRating = ageRating;
-        this.posterUrl = posterUrl;
-    }
-
     public void withdraw() {
         this.active = false;
     }
@@ -113,5 +98,29 @@ public class Movie {
 
     public boolean isActive() {
         return active;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setSynopsis(String synopsis) {
+        this.synopsis = synopsis;
+    }
+
+    public void setGenre(String genre) {
+        this.genre = genre;
+    }
+
+    public void setDurationMinutes(int durationMinutes) {
+        this.durationMinutes = durationMinutes;
+    }
+
+    public void setAgeRating(String ageRating) {
+        this.ageRating = ageRating;
+    }
+
+    public void setPosterUrl(String posterUrl) {
+        this.posterUrl = posterUrl;
     }
 }

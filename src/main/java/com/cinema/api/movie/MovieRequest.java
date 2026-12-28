@@ -27,6 +27,11 @@ public record MovieRequest(
     }
 
     void applyTo(Movie movie) {
-        movie.update(title, synopsis, genre, durationMinutes, ageRating, posterUrl);
+        movie.setTitle(title);
+        movie.setSynopsis(synopsis);
+        movie.setGenre(genre);
+        movie.setDurationMinutes(durationMinutes);
+        movie.setAgeRating(ageRating);
+        movie.setPosterUrl(posterUrl);
     }
 }
