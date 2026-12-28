@@ -25,5 +25,3 @@ tests (`error/GlobalExceptionHandlerTest`, `config/ClockConfigTest`,
   exactly one succeeds; clean the tables in `@AfterEach`.
 - Each new `@SpringBootTest` configuration starts another MySQL container (about a minute):
   reuse an existing one where possible.
-- Not yet verified: whether `[jpa]` needs `@AutoConfigureTestDatabase(replace = NONE)` to keep
-  the Testcontainers database. The first `[jpa]` test settles it; update this line then.
