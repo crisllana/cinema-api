@@ -174,6 +174,7 @@ class MovieServiceTest {
         service.withdraw(7L);
 
         assertThat(dune.isActive()).isFalse();
+        verify(movies).saveAndFlush(dune);
         verify(movies, never()).delete(any());
         verify(movies, never()).deleteById(any());
     }

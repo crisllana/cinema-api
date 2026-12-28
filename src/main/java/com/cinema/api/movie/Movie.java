@@ -6,11 +6,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import org.hibernate.annotations.DynamicUpdate;
 
 // A movie in the catalogue; withdrawn movies stay in the table with active = false.
-// @DynamicUpdate: an edit only writes the columns it changed, so it can never write
-// active = true over a withdrawal that committed in the meantime.
+// @Version: a write based on a stale read (another request changed the movie after it was
+// loaded) fails and becomes a 409. @DynamicUpdate: an edit only writes the columns it changed.
 @Entity
 @Table(name = "movies")
 @DynamicUpdate
@@ -40,6 +41,10 @@ public class Movie {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @Version
+    @Column(nullable = false)
+    private long version;
 
     // For JPA
     protected Movie() {}
