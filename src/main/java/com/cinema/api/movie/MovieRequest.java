@@ -25,4 +25,8 @@ public record MovieRequest(
     Movie toMovie() {
         return new Movie(title, synopsis, genre, durationMinutes, ageRating, posterUrl);
     }
+
+    void applyTo(Movie movie) {
+        movie.update(title, synopsis, genre, durationMinutes, ageRating, posterUrl);
+    }
 }

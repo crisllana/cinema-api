@@ -22,12 +22,28 @@ public class MovieService {
         if (movies.existsByTitle(request.title())) {
             throw new MovieTitleAlreadyExistsException(request.title());
         }
+        return MovieResponse.from(saveUniqueTitle(request.toMovie()));
+    }
+
+    @Transactional
+    public MovieResponse update(long id, MovieRequest request) {
+        Movie movie =
+                movies.findByIdAndActiveTrue(id).orElseThrow(() -> new MovieNotFoundException(id));
+        if (movies.existsByTitleAndIdNot(request.title(), id)) {
+            throw new MovieTitleAlreadyExistsException(request.title());
+        }
+        request.applyTo(movie);
+        return MovieResponse.from(saveUniqueTitle(movie));
+    }
+
+    // Saves now, so that a title taken by another request between the check and the write
+    // (uk_movies_title) becomes a 409 here instead of a 500 at commit
+    private Movie saveUniqueTitle(Movie movie) {
         try {
-            return MovieResponse.from(movies.saveAndFlush(request.toMovie()));
+            return movies.saveAndFlush(movie);
         } catch (DataIntegrityViolationException ex) {
-            // Another request created the same title between the check and the insert
             if (violates(ex, TITLE_CONSTRAINT)) {
-                throw new MovieTitleAlreadyExistsException(request.title());
+                throw new MovieTitleAlreadyExistsException(movie.getTitle());
             }
             throw ex;
         }
