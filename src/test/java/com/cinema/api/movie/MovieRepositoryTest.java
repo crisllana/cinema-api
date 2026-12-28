@@ -66,6 +66,26 @@ class MovieRepositoryTest {
                                         .contains(MovieService.TITLE_CONSTRAINT));
     }
 
+    @Test
+    void existsByTitleAndIdNot_onlyOwnMovieHasTitle_returnsFalse() {
+        Movie dune = movies.saveAndFlush(movie("Dune"));
+        Movie barbie = movies.saveAndFlush(movie("Barbie"));
+
+        assertThat(movies.existsByTitleAndIdNot("Dune", dune.getId())).isFalse();
+        assertThat(movies.existsByTitleAndIdNot("DUNE", dune.getId())).isFalse();
+        assertThat(movies.existsByTitleAndIdNot("Dune", barbie.getId())).isTrue();
+    }
+
+    @Test
+    void findByIdAndActiveTrue_withdrawnMovie_returnsEmpty() {
+        Movie active = movies.saveAndFlush(movie("Dune"));
+        Movie withdrawn = movies.saveAndFlush(movie("Cats"));
+        jdbc.update("UPDATE movies SET active = FALSE WHERE id = ?", withdrawn.getId());
+
+        assertThat(movies.findByIdAndActiveTrue(active.getId())).isPresent();
+        assertThat(movies.findByIdAndActiveTrue(withdrawn.getId())).isEmpty();
+    }
+
     private static Movie movie(String title) {
         return new Movie(title, "Synopsis", "Drama", 166, "12", "https://example.com/poster.jpg");
     }

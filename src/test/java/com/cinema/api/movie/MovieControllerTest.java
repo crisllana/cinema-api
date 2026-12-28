@@ -1,10 +1,12 @@
 package com.cinema.api.movie;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -158,6 +160,51 @@ class MovieControllerTest {
                 .andExpect(
                         jsonPath("$.message")
                                 .value("A movie titled \"Dune: Part Two\" already exists"));
+    }
+
+    @Test
+    void update_validMovie_returns200WithUpdatedMovie() throws Exception {
+        when(movieService.update(eq(7L), any(MovieRequest.class))).thenReturn(DUNE);
+
+        putMovie(7, validMovieJson())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.title").value("Dune: Part Two"))
+                .andExpect(jsonPath("$.durationMinutes").value(166));
+    }
+
+    @Test
+    void update_unknownMovie_returns404WithMessage() throws Exception {
+        when(movieService.update(eq(99L), any(MovieRequest.class)))
+                .thenThrow(new MovieNotFoundException(99));
+
+        putMovie(99, validMovieJson())
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Movie 99 not found"))
+                .andExpect(jsonPath("$.path").value("/movies/99"));
+    }
+
+    @Test
+    void update_invalidBody_returns400WithoutCallingService() throws Exception {
+        putMovie(7, validMovieJson().replace("166", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(
+                        jsonPath("$.details.durationMinutes").value("Duration must be positive"));
+        verifyNoInteractions(movieService);
+    }
+
+    @Test
+    void update_titleOfAnotherMovie_returns409() throws Exception {
+        when(movieService.update(eq(7L), any(MovieRequest.class)))
+                .thenThrow(new MovieTitleAlreadyExistsException("Dune: Part Two"));
+
+        putMovie(7, validMovieJson()).andExpect(status().isConflict());
+    }
+
+    private ResultActions putMovie(long id, String json) throws Exception {
+        return mockMvc.perform(
+                put("/movies/{id}", id).contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     private ResultActions postMovie(String json) throws Exception {

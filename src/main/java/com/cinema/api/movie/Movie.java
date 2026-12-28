@@ -55,6 +55,21 @@ public class Movie {
         this.posterUrl = posterUrl;
     }
 
+    public void update(
+            String title,
+            String synopsis,
+            String genre,
+            int durationMinutes,
+            String ageRating,
+            String posterUrl) {
+        this.title = title;
+        this.synopsis = synopsis;
+        this.genre = genre;
+        this.durationMinutes = durationMinutes;
+        this.ageRating = ageRating;
+        this.posterUrl = posterUrl;
+    }
+
     public Long getId() {
         return id;
     }

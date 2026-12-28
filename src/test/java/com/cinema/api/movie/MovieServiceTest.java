@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -95,6 +96,58 @@ class MovieServiceTest {
         when(movies.saveAndFlush(any(Movie.class))).thenThrow(other);
 
         assertThatThrownBy(() -> service.create(request("Dune: Part Two"))).isSameAs(other);
+    }
+
+    @Test
+    void update_existingMovie_changesDataAndReturnsIt() {
+        Movie dune = movie("Dune");
+        when(movies.findByIdAndActiveTrue(7L)).thenReturn(Optional.of(dune));
+        when(movies.saveAndFlush(dune)).thenReturn(dune);
+        var changes =
+                new MovieRequest(
+                        "Dune: Part Two", "New synopsis", "Science fiction", 166, "12", null);
+
+        MovieResponse response = service.update(7L, changes);
+
+        assertThat(dune.getTitle()).isEqualTo("Dune: Part Two");
+        assertThat(dune.getSynopsis()).isEqualTo("New synopsis");
+        assertThat(dune.getGenre()).isEqualTo("Science fiction");
+        assertThat(dune.getDurationMinutes()).isEqualTo(166);
+        assertThat(response.title()).isEqualTo("Dune: Part Two");
+        assertThat(response.durationMinutes()).isEqualTo(166);
+    }
+
+    @Test
+    void update_unknownOrWithdrawnMovie_throwsNotFound() {
+        when(movies.findByIdAndActiveTrue(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.update(99L, request("Dune")))
+                .isInstanceOf(MovieNotFoundException.class)
+                .hasMessage("Movie 99 not found");
+        verify(movies, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void update_titleOfAnotherMovie_throwsConflictWithoutSaving() {
+        Movie dune = movie("Dune");
+        when(movies.findByIdAndActiveTrue(7L)).thenReturn(Optional.of(dune));
+        when(movies.existsByTitleAndIdNot("Barbie", 7L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.update(7L, request("Barbie")))
+                .isInstanceOf(MovieTitleAlreadyExistsException.class);
+        assertThat(dune.getTitle()).isEqualTo("Dune");
+        verify(movies, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void update_titleTakenConcurrently_throwsConflict() {
+        Movie dune = movie("Dune");
+        when(movies.findByIdAndActiveTrue(7L)).thenReturn(Optional.of(dune));
+        when(movies.saveAndFlush(dune))
+                .thenThrow(violation("Duplicate entry 'Barbie' for key 'movies.uk_movies_title'"));
+
+        assertThatThrownBy(() -> service.update(7L, request("Barbie")))
+                .isInstanceOf(MovieTitleAlreadyExistsException.class);
     }
 
     private static MovieRequest request(String title) {
