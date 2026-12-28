@@ -150,6 +150,41 @@ class MovieServiceTest {
                 .isInstanceOf(MovieTitleAlreadyExistsException.class);
     }
 
+    @Test
+    void findById_activeMovie_returnsIt() {
+        when(movies.findByIdAndActiveTrue(7L)).thenReturn(Optional.of(movie("Dune")));
+
+        assertThat(service.findById(7L).title()).isEqualTo("Dune");
+    }
+
+    @Test
+    void findById_unknownOrWithdrawnMovie_throwsNotFound() {
+        when(movies.findByIdAndActiveTrue(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.findById(99L))
+                .isInstanceOf(MovieNotFoundException.class)
+                .hasMessage("Movie 99 not found");
+    }
+
+    @Test
+    void withdraw_activeMovie_marksItInactiveWithoutDeletingIt() {
+        Movie dune = movie("Dune");
+        when(movies.findByIdAndActiveTrue(7L)).thenReturn(Optional.of(dune));
+
+        service.withdraw(7L);
+
+        assertThat(dune.isActive()).isFalse();
+        verify(movies, never()).delete(any());
+        verify(movies, never()).deleteById(any());
+    }
+
+    @Test
+    void withdraw_unknownOrAlreadyWithdrawnMovie_throwsNotFound() {
+        when(movies.findByIdAndActiveTrue(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.withdraw(99L)).isInstanceOf(MovieNotFoundException.class);
+    }
+
     private static MovieRequest request(String title) {
         return new MovieRequest(title, null, "Science fiction", 166, "12", null);
     }
