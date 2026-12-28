@@ -119,7 +119,8 @@ Response: the movie with `id` and `"active": true`. Errors: `400` invalid fields
 **PUT /movies/{id}** → `200 OK`, same body as POST. Errors: `400`, `404`, `409`.
 
 **DELETE /movies/{id}** → `204 No Content`. The movie disappears from the API and billboard, but
-is kept in the database. Error: `404`.
+is kept in the database. Errors: `404`, `409` if another request changed the movie at the same
+time (reload and retry).
 
 **GET /movies/{id}/screenings?from=2026-12-18&to=2026-12-31** → `200 OK`
 
