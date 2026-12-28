@@ -17,9 +17,9 @@ docker compose up -d          # MySQL 8
 
 ## API
 
-> **Status: planned.** No endpoints are implemented yet. This section describes the API designed
-> in [`TASKS.md`](TASKS.md) and will be updated as each use case is delivered. Once implemented,
-> Swagger UI is the source of truth.
+> **Status: in progress.** Implemented so far: `POST /movies` and `GET /movies`. The rest of this
+> section is the API planned in [`TASKS.md`](TASKS.md) and is updated as each use case is
+> delivered. For what is implemented, Swagger UI is the source of truth.
 
 Conventions for every endpoint:
 

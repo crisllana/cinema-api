@@ -70,14 +70,14 @@ names the endpoints it delivers.
 *As a manager I want to add, edit and withdraw movies so that the billboard only offers what the
 cinema is showing.*
 - AC:
-  - [ ] Creating a valid movie returns 201 with its data and it appears in `GET /movies`. [web, unit, jpa]
+  - [x] Creating a valid movie returns 201 with its data and it appears in `GET /movies`. [web, unit, jpa]
   - [ ] Missing or invalid fields (empty title, duration ≤ 0, …) return 400 with the field errors. [web]
   - [ ] A title that already exists returns 409. [unit, jpa]
   - [ ] Editing a movie changes its data; an unknown id returns 404. [web, unit]
   - [ ] Deleting a movie hides it from `GET /movies` and `GET /movies/{id}` (404) but keeps the row
         (`active = false`). [unit, jpa]
 - Implementation:
-  - [ ] Migration `V1__create_movies.sql`, `Movie` entity, `MovieRepository`.
+  - [x] Migration `V1__create_movies.sql`, `Movie` entity, `MovieRepository`.
   - [ ] `MovieService`, `MovieController`, DTOs with Bean Validation, `MovieNotFoundException` → 404.
 
 ### 3. UC-02 Manager sets up the rooms (`feature/3-manage-rooms`)
