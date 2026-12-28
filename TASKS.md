@@ -86,11 +86,11 @@ cinema is showing.*
 *As a manager I want to register the cinema rooms with their seat layout so that screenings can be
 scheduled in them and customers can choose seats.*
 - AC:
-  - [ ] Creating a room with name, rows and seats per row returns 201; it appears in `GET /rooms`. [web, unit, jpa]
-  - [ ] Rows or seats per row ≤ 0 (or above a configured maximum) return 400. [web]
-  - [ ] A room name that already exists returns 409. [unit, jpa]
+  - [x] Creating a room with name, rows and seats per row returns 201; it appears in `GET /rooms`. [web, unit, jpa]
+  - [x] Rows or seats per row ≤ 0 (or above a configured maximum) return 400. [web]
+  - [x] A room name that already exists returns 409. [unit, jpa]
 - Implementation:
-  - [ ] Migration `V3__create_rooms.sql`, `Room` entity, repository, service, controller.
+  - [x] Migration `V3__create_rooms.sql`, `Room` entity, repository, service, controller.
 
 ### 4. UC-03 Manager schedules a screening (`feature/4-schedule-screening`)
 *As a manager I want to schedule a movie in a room at a given time and price so that customers can
