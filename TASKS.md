@@ -79,6 +79,8 @@ cinema is showing.*
 - Implementation:
   - [x] Migration `V1__create_movies.sql`, `Movie` entity, `MovieRepository`.
   - [x] `MovieService`, `MovieController`, DTOs with Bean Validation, `MovieNotFoundException` → 404.
+  - [x] Optimistic locking (`@Version`, migration `V2__add_movies_version.sql`): a change made
+        concurrently by another request returns 409 instead of being lost.
 
 ### 3. UC-02 Manager sets up the rooms (`feature/3-manage-rooms`)
 *As a manager I want to register the cinema rooms with their seat layout so that screenings can be

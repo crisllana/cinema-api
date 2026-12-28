@@ -30,6 +30,9 @@ Only what is specific to cinema-api; standard Java and Spring practice is assume
   never exposes internals.
 - When an endpoint changes, update its section in `README.md` and add an
   `@Operation(summary = "...")` for Swagger UI.
+- Entities that can be edited concurrently have a `@Version` column (optimistic locking);
+  `GlobalExceptionHandler` turns the resulting `OptimisticLockingFailureException` into a 409.
+  Write changes with `saveAndFlush` so a stale version fails inside the service call.
 - Never log a customer email.
 
 ## Seat sales
