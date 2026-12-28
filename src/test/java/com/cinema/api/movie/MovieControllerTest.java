@@ -1,6 +1,7 @@
 package com.cinema.api.movie;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,6 +18,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 @WebMvcTest(MovieController.class)
 @Import(FixedClockConfiguration.class)
@@ -82,5 +84,84 @@ class MovieControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void create_emptyTitle_returns400WithTitleError() throws Exception {
+        postMovie(validMovieJson().replace("\"Dune: Part Two\"", "\"  \""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid input data"))
+                .andExpect(jsonPath("$.details.title").value("Title is required"));
+        verifyNoInteractions(movieService);
+    }
+
+    @Test
+    void create_durationZero_returns400WithDurationError() throws Exception {
+        postMovie(validMovieJson().replace("166", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(
+                        jsonPath("$.details.durationMinutes").value("Duration must be positive"));
+        verifyNoInteractions(movieService);
+    }
+
+    @Test
+    void create_negativeDuration_returns400WithDurationError() throws Exception {
+        postMovie(validMovieJson().replace("166", "-90"))
+                .andExpect(status().isBadRequest())
+                .andExpect(
+                        jsonPath("$.details.durationMinutes").value("Duration must be positive"));
+        verifyNoInteractions(movieService);
+    }
+
+    @Test
+    void create_titleTooLong_returns400WithTitleError() throws Exception {
+        postMovie(validMovieJson().replace("Dune: Part Two", "x".repeat(201)))
+                .andExpect(status().isBadRequest())
+                .andExpect(
+                        jsonPath("$.details.title").value("Title must be at most 200 characters"));
+        verifyNoInteractions(movieService);
+    }
+
+    @Test
+    void create_emptyBody_returns400WithEveryRequiredField() throws Exception {
+        postMovie("{}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details.title").value("Title is required"))
+                .andExpect(jsonPath("$.details.genre").value("Genre is required"))
+                .andExpect(jsonPath("$.details.durationMinutes").value("Duration is required"))
+                .andExpect(jsonPath("$.details.ageRating").value("Age rating is required"))
+                .andExpect(jsonPath("$.details.synopsis").doesNotExist())
+                .andExpect(jsonPath("$.details.posterUrl").doesNotExist());
+        verifyNoInteractions(movieService);
+    }
+
+    @Test
+    void create_withoutOptionalFields_returns201() throws Exception {
+        when(movieService.create(any(MovieRequest.class))).thenReturn(DUNE);
+
+        postMovie(
+                        """
+                        {"title": "Dune: Part Two", "genre": "Science fiction",
+                         "durationMinutes": 166, "ageRating": "12"}
+                        """)
+                .andExpect(status().isCreated());
+    }
+
+    private ResultActions postMovie(String json) throws Exception {
+        return mockMvc.perform(
+                post("/movies").contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    private static String validMovieJson() {
+        return """
+        {
+          "title": "Dune: Part Two",
+          "synopsis": "Paul Atreides unites with the Fremen.",
+          "genre": "Science fiction",
+          "durationMinutes": 166,
+          "ageRating": "12",
+          "posterUrl": "https://example.com/dune2.jpg"
+        }
+        """;
     }
 }
