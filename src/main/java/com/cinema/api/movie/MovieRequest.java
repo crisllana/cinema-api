@@ -5,7 +5,8 @@ public record MovieRequest(
         String title,
         String synopsis,
         String genre,
-        int durationMinutes,
+        // Boxed so that a missing duration is null (rejected by validation), not silently 0
+        Integer durationMinutes,
         String ageRating,
         String posterUrl) {
 
