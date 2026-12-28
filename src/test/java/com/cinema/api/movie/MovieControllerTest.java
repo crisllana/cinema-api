@@ -147,6 +147,19 @@ class MovieControllerTest {
                 .andExpect(status().isCreated());
     }
 
+    @Test
+    void create_duplicateTitle_returns409WithMessage() throws Exception {
+        when(movieService.create(any(MovieRequest.class)))
+                .thenThrow(new MovieTitleAlreadyExistsException("Dune: Part Two"));
+
+        postMovie(validMovieJson())
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(
+                        jsonPath("$.message")
+                                .value("A movie titled \"Dune: Part Two\" already exists"));
+    }
+
     private ResultActions postMovie(String json) throws Exception {
         return mockMvc.perform(
                 post("/movies").contentType(MediaType.APPLICATION_JSON).content(json));

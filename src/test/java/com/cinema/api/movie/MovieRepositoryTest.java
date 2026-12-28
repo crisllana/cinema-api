@@ -1,12 +1,14 @@
 package com.cinema.api.movie;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.cinema.api.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @DataJpaTest
@@ -37,6 +39,31 @@ class MovieRepositoryTest {
         assertThat(movies.findByActiveTrueOrderByTitleAsc())
                 .extracting(Movie::getTitle)
                 .containsExactly("Barbie", "Oppenheimer");
+    }
+
+    @Test
+    void existsByTitle_sameTitleInAnyCase_returnsTrue() {
+        movies.saveAndFlush(movie("Dune: Part Two"));
+
+        assertThat(movies.existsByTitle("Dune: Part Two")).isTrue();
+        assertThat(movies.existsByTitle("dune: part two")).isTrue();
+        assertThat(movies.existsByTitle("Dune: Part Three")).isFalse();
+    }
+
+    @Test
+    void saveAndFlush_duplicateTitle_violatesTitleConstraint() {
+        movies.saveAndFlush(movie("Dune: Part Two"));
+
+        // MovieService relies on the constraint name appearing in the database error
+        assertThatThrownBy(() -> movies.saveAndFlush(movie("DUNE: PART TWO")))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .satisfies(
+                        ex ->
+                                assertThat(
+                                                ((DataIntegrityViolationException) ex)
+                                                        .getMostSpecificCause()
+                                                        .getMessage())
+                                        .contains(MovieService.TITLE_CONSTRAINT));
     }
 
     private static Movie movie(String title) {

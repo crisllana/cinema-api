@@ -1,11 +1,15 @@
 package com.cinema.api.movie;
 
 import java.util.List;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MovieService {
+
+    // Name of the unique constraint on movies.title in V1__create_movies.sql
+    static final String TITLE_CONSTRAINT = "uk_movies_title";
 
     private final MovieRepository movies;
 
@@ -15,7 +19,23 @@ public class MovieService {
 
     @Transactional
     public MovieResponse create(MovieRequest request) {
-        return MovieResponse.from(movies.save(request.toMovie()));
+        if (movies.existsByTitle(request.title())) {
+            throw new MovieTitleAlreadyExistsException(request.title());
+        }
+        try {
+            return MovieResponse.from(movies.saveAndFlush(request.toMovie()));
+        } catch (DataIntegrityViolationException ex) {
+            // Another request created the same title between the check and the insert
+            if (violates(ex, TITLE_CONSTRAINT)) {
+                throw new MovieTitleAlreadyExistsException(request.title());
+            }
+            throw ex;
+        }
+    }
+
+    private static boolean violates(DataIntegrityViolationException ex, String constraint) {
+        String message = ex.getMostSpecificCause().getMessage();
+        return message != null && message.contains(constraint);
     }
 
     @Transactional(readOnly = true)
