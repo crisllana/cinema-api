@@ -15,17 +15,18 @@ class CinemaPropertiesTest {
             new ApplicationContextRunner().withUserConfiguration(PropertiesConfig.class);
 
     @Test
-    void roomLimits_noEnvironmentVariables_useDefaults() {
+    void settings_noEnvironmentVariables_useDefaults() {
         contextRunner.run(
                 context -> {
                     CinemaProperties properties = context.getBean(CinemaProperties.class);
                     assertThat(properties.maxSeatRows()).isEqualTo(30);
                     assertThat(properties.maxSeatsPerRow()).isEqualTo(40);
+                    assertThat(properties.cleaningMinutes()).isEqualTo(15);
                 });
     }
 
     @Test
-    void roomLimits_environmentVariablesSet_useThem() {
+    void settings_environmentVariablesSet_useThem() {
         contextRunner
                 .withInitializer(
                         context ->
@@ -37,12 +38,14 @@ class CinemaPropertiesTest {
                                                         "test-environment",
                                                         Map.of(
                                                                 "CINEMA_MAX_SEAT_ROWS", "12",
-                                                                "CINEMA_MAX_SEATS_PER_ROW", "15"))))
+                                                                "CINEMA_MAX_SEATS_PER_ROW", "15",
+                                                                "CINEMA_CLEANING_MINUTES", "20"))))
                 .run(
                         context -> {
                             CinemaProperties properties = context.getBean(CinemaProperties.class);
                             assertThat(properties.maxSeatRows()).isEqualTo(12);
                             assertThat(properties.maxSeatsPerRow()).isEqualTo(15);
+                            assertThat(properties.cleaningMinutes()).isEqualTo(20);
                         });
     }
 

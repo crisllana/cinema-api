@@ -96,16 +96,16 @@ scheduled in them and customers can choose seats.*
 *As a manager I want to schedule a movie in a room at a given time and price so that customers can
 buy tickets for it.*
 - AC:
-  - [ ] A valid screening returns 201 with `end_time = start_time + movie duration + cleaning time`
+  - [x] A valid screening returns 201 with `end_time = start_time + movie duration + cleaning time`
         (`cinema.cleaning-minutes`, default 15). [unit, web]
-  - [ ] A screening that overlaps another in the same room (`start < otherEnd AND end > otherStart`)
+  - [x] A screening that overlaps another in the same room (`start < otherEnd AND end > otherStart`)
         returns 409; back-to-back screenings (end = next start) are allowed. [unit, jpa]
   - [ ] A start time in the past (relative to the `Clock`) returns 422. [unit]
   - [ ] An inactive movie returns 422; an unknown movie or room returns 404. [unit]
   - [ ] Price ≤ 0 or missing returns 400. [web]
   - [ ] `GET /screenings/{id}` returns movie, room, times and price; unknown id returns 404. [web, unit]
 - Implementation:
-  - [ ] Migration `V4__create_screenings.sql`, `Screening` entity, repository with the overlap query.
+  - [x] Migration `V4__create_screenings.sql`, `Screening` entity, repository with the overlap query.
   - [ ] `ScreeningService`, `ScreeningController`.
 
 ### 5. Demo data (`feature/5-demo-data`) — technical
