@@ -100,13 +100,13 @@ buy tickets for it.*
         (`cinema.cleaning-minutes`, default 15). [unit, web]
   - [x] A screening that overlaps another in the same room (`start < otherEnd AND end > otherStart`)
         returns 409; back-to-back screenings (end = next start) are allowed. [unit, jpa]
-  - [ ] A start time in the past (relative to the `Clock`) returns 422. [unit]
-  - [ ] An inactive movie returns 422; an unknown movie or room returns 404. [unit]
-  - [ ] Price ≤ 0 or missing returns 400. [web]
-  - [ ] `GET /screenings/{id}` returns movie, room, times and price; unknown id returns 404. [web, unit]
+  - [x] A start time in the past (relative to the `Clock`) returns 422. [unit]
+  - [x] An inactive movie returns 422; an unknown movie or room returns 404. [unit]
+  - [x] Price ≤ 0 or missing returns 400. [web]
+  - [x] `GET /screenings/{id}` returns movie, room, times and price; unknown id returns 404. [web, unit]
 - Implementation:
   - [x] Migration `V4__create_screenings.sql`, `Screening` entity, repository with the overlap query.
-  - [ ] `ScreeningService`, `ScreeningController`.
+  - [x] `ScreeningService`, `ScreeningController`.
 
 ### 5. Demo data (`feature/5-demo-data`) — technical
 *So that the customer use cases can be tried manually and in demos.*

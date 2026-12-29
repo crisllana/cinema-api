@@ -18,8 +18,8 @@ docker compose up -d          # MySQL 8
 ## API
 
 > **Status: in progress.** Implemented so far: the movie catalogue (`GET`, `POST /movies`;
-> `GET`, `PUT`, `DELETE /movies/{id}`), rooms (`GET`, `POST /rooms`) and scheduling screenings
-> (`POST /screenings`). The rest of this section is the API planned in
+> `GET`, `PUT`, `DELETE /movies/{id}`), rooms (`GET`, `POST /rooms`) and screenings
+> (`POST /screenings`, `GET /screenings/{id}`). The rest of this section is the API planned in
 > [`TASKS.md`](TASKS.md) and is updated as each use case is delivered. For what is implemented,
 > Swagger UI is the source of truth.
 
@@ -159,9 +159,10 @@ name.
 `endTime` is calculated as start + movie duration + cleaning time: 15 minutes by default, set per
 environment with the `CINEMA_CLEANING_MINUTES` environment variable. A screening may start exactly
 when the previous one in the room ends (back-to-back), but not earlier. Times are scheduled to the
-minute: seconds in `startTime` are dropped.
-Errors: `400` missing/invalid price, `404` unknown movie or room, `409` overlaps another screening
-in the same room, `422` start in the past or inactive movie.
+minute: seconds in `startTime` are dropped. The price must be positive with at most 2 decimals.
+
+Errors: `400` missing fields or invalid price, `404` unknown movie or room, `409` overlaps another
+screening in the same room, `422` start in the past or withdrawn movie.
 
 **GET /screenings/{id}** → `200 OK`
 
@@ -175,6 +176,8 @@ in the same room, `422` start in the past or inactive movie.
   "price": 8.50
 }
 ```
+
+Error: `404` unknown screening.
 
 **GET /screenings/{id}/seats** → `200 OK`: every seat of the room. Error: `404`.
 
