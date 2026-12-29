@@ -11,6 +11,9 @@ import com.cinema.api.movie.MovieRepository;
 import com.cinema.api.room.Room;
 import com.cinema.api.room.RoomRepository;
 import com.jayway.jsonpath.JsonPath;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +48,8 @@ class ScreeningApiTest {
         Movie movie =
                 movies.save(new Movie("Dune: Part Two", null, "Science fiction", 166, "12", null));
         Room room = rooms.save(new Room("Room 1", 10, 12));
+        // The full app uses the real clock, so the start must always be in the future
+        LocalDateTime start = LocalDate.now(ZoneId.of("Europe/Madrid")).plusDays(30).atTime(20, 30);
 
         String created =
                 mockMvc.perform(
@@ -53,9 +58,12 @@ class ScreeningApiTest {
                                         .content(
                                                 """
                                                 {"movieId": %d, "roomId": %d,
-                                                 "startTime": "2030-01-15T20:30:00", "price": 8.50}
+                                                 "startTime": "%s", "price": 8.50}
                                                 """
-                                                        .formatted(movie.getId(), room.getId())))
+                                                        .formatted(
+                                                                movie.getId(),
+                                                                room.getId(),
+                                                                start)))
                         .andExpect(status().isCreated())
                         .andReturn()
                         .getResponse()
@@ -67,8 +75,8 @@ class ScreeningApiTest {
                 .andExpect(jsonPath("$.movie.title").value("Dune: Part Two"))
                 .andExpect(jsonPath("$.movie.durationMinutes").value(166))
                 .andExpect(jsonPath("$.room.name").value("Room 1"))
-                .andExpect(jsonPath("$.startTime").value("2030-01-15T20:30:00"))
-                .andExpect(jsonPath("$.endTime").value("2030-01-15T23:31:00"))
+                .andExpect(jsonPath("$.startTime").value(start + ":00"))
+                .andExpect(jsonPath("$.endTime").value(start.plusMinutes(166 + 15) + ":00"))
                 .andExpect(jsonPath("$.price").value(8.50));
     }
 }
