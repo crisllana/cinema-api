@@ -15,6 +15,16 @@ docker compose up -d          # MySQL 8
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - Health: `http://localhost:8080/actuator/health`
 
+## Claude on pull requests
+
+Mention `@claude` in a PR comment, an inline review comment or a review summary, and Claude
+replies in the thread; if you ask for a change, it edits the code, runs `./mvnw` and pushes a
+commit to the PR branch (`.github/workflows/claude.yml`). It follows `CLAUDE.md` and the rules in
+`.claude/`. Only users with write access can trigger it. Review its commits like any other.
+
+Requires the [Claude GitHub App](https://github.com/apps/claude) on the repository and an
+`ANTHROPIC_API_KEY` repository secret (or `CLAUDE_CODE_OAUTH_TOKEN`; see the workflow file).
+
 ## API
 
 > **Status: in progress.** Implemented so far: the movie catalogue (`GET`, `POST /movies`;

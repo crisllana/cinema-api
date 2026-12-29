@@ -1,0 +1,55 @@
+# Claude answers PR and issue comments that mention @claude: it replies in the thread and, when
+# asked for a change, edits the code, runs ./mvnw and pushes a commit to the PR branch.
+# Needs the Claude GitHub App installed on the repository and an ANTHROPIC_API_KEY secret
+# (or CLAUDE_CODE_OAUTH_TOKEN, see below). Only users with write access can trigger it.
+name: Claude Code
+
+on:
+  # Comments on the PR conversation (and on issues)
+  issue_comment:
+    types: [created]
+  # Inline review comments on a line of the diff
+  pull_request_review_comment:
+    types: [created]
+  # The summary text of a submitted review
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  claude:
+    if: >-
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # One run at a time per PR or issue, so two comments don't push conflicting commits
+    concurrency:
+      group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      # So Claude can run the tests; Testcontainers uses the runner's Docker
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          # With a Claude subscription instead of an API key, use:
+          # claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: >-
+            --max-turns 30
+            --allowedTools "Bash(./mvnw *)"
