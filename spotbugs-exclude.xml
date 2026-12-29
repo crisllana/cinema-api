@@ -9,4 +9,11 @@
         <Class name="com.cinema.api.error.ApiError"/>
         <Bug pattern="EI_EXPOSE_REP"/>
     </Match>
+
+    <!-- A JPA relationship must store and return the managed Movie entity itself, not a copy -->
+    <Match>
+        <Class name="com.cinema.api.screening.Screening"/>
+        <Field name="movie"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
 </FindBugsFilter>
