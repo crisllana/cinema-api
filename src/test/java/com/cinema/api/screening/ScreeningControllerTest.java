@@ -3,6 +3,7 @@ package com.cinema.api.screening;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -116,6 +117,87 @@ class ScreeningControllerTest {
         postScreening(VALID_REQUEST.replace("2026-12-20T20:30:00", "tonight"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(screeningService);
+    }
+
+    @Test
+    void schedule_missingPrice_returns400WithPriceError() throws Exception {
+        postScreening(VALID_REQUEST.replace(", \"price\": 8.50", ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details.price").value("Price is required"));
+        verifyNoInteractions(screeningService);
+    }
+
+    @Test
+    void schedule_zeroPrice_returns400WithPriceError() throws Exception {
+        postScreening(VALID_REQUEST.replace("8.50", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details.price").value("Price must be positive"));
+        verifyNoInteractions(screeningService);
+    }
+
+    @Test
+    void schedule_negativePrice_returns400WithPriceError() throws Exception {
+        postScreening(VALID_REQUEST.replace("8.50", "-3"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details.price").value("Price must be positive"));
+        verifyNoInteractions(screeningService);
+    }
+
+    @Test
+    void schedule_priceWithThreeDecimals_returns400WithPriceError() throws Exception {
+        postScreening(VALID_REQUEST.replace("8.50", "8.555"))
+                .andExpect(status().isBadRequest())
+                .andExpect(
+                        jsonPath("$.details.price")
+                                .value("Price must have at most 8 digits and 2 decimals"));
+        verifyNoInteractions(screeningService);
+    }
+
+    @Test
+    void schedule_startInThePast_returns422() throws Exception {
+        when(screeningService.schedule(any(ScreeningRequest.class)))
+                .thenThrow(new ScreeningInThePastException(LocalDateTime.of(2026, 12, 18, 17, 59)));
+
+        postScreening(VALID_REQUEST)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(
+                        jsonPath("$.message")
+                                .value("A screening cannot start in the past (2026-12-18T17:59)"));
+    }
+
+    @Test
+    void schedule_withdrawnMovie_returns422() throws Exception {
+        when(screeningService.schedule(any(ScreeningRequest.class)))
+                .thenThrow(new MovieNotSchedulableException(7));
+
+        postScreening(VALID_REQUEST)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(
+                        jsonPath("$.message")
+                                .value("Movie 7 has been withdrawn and cannot be scheduled"));
+    }
+
+    @Test
+    void findById_existingScreening_returns200WithMovieRoomTimesAndPrice() throws Exception {
+        when(screeningService.findById(42L)).thenReturn(SCREENING);
+
+        mockMvc.perform(get("/screenings/42"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(42))
+                .andExpect(jsonPath("$.movie.title").value("Dune: Part Two"))
+                .andExpect(jsonPath("$.room.name").value("Room 1"))
+                .andExpect(jsonPath("$.startTime").value("2026-12-20T20:30:00"))
+                .andExpect(jsonPath("$.endTime").value("2026-12-20T23:31:00"))
+                .andExpect(jsonPath("$.price").value(8.50));
+    }
+
+    @Test
+    void findById_unknownScreening_returns404() throws Exception {
+        when(screeningService.findById(99L)).thenThrow(new ScreeningNotFoundException(99));
+
+        mockMvc.perform(get("/screenings/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Screening 99 not found"));
     }
 
     private ResultActions postScreening(String json) throws Exception {
