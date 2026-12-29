@@ -9,6 +9,7 @@ import com.cinema.api.room.RoomNotFoundException;
 import com.cinema.api.room.RoomRepository;
 import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -30,7 +31,10 @@ public class ScreeningService {
         this.properties = properties;
     }
 
-    @Transactional
+    // READ_COMMITTED: under MySQL's default REPEATABLE READ, the overlap check would read the
+    // snapshot taken at this transaction's first query (before waiting for the room lock) and
+    // miss a screening that a concurrent request committed while we waited
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public ScreeningResponse schedule(ScreeningRequest request) {
         Movie movie =
                 movies.findById(request.movieId())
