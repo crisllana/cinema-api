@@ -13,4 +13,7 @@ public record CinemaProperties(
         // with CINEMA_MAX_SEAT_ROWS and CINEMA_MAX_SEATS_PER_ROW (no config file change needed);
         // the defaults apply when they are not set
         @DefaultValue("30") int maxSeatRows,
-        @DefaultValue("40") int maxSeatsPerRow) {}
+        @DefaultValue("40") int maxSeatsPerRow,
+        // Minutes to clean a room after a screening, added to its end time. Set per environment
+        // with CINEMA_CLEANING_MINUTES; 15 when not set
+        @DefaultValue("15") int cleaningMinutes) {}
