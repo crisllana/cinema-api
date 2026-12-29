@@ -100,14 +100,6 @@ class ScreeningRepositoryTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    @Test
-    void findByIdForUpdate_existingRoom_returnsIt() {
-        assertThat(rooms.findByIdForUpdate(room1.getId()))
-                .get()
-                .extracting(Room::getName)
-                .isEqualTo("Room 1");
-    }
-
     private boolean overlaps(Room room, LocalDateTime start, LocalDateTime end) {
         return screenings.existsOverlapping(room.getId(), start, end);
     }

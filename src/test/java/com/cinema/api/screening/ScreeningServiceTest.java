@@ -3,7 +3,6 @@ package com.cinema.api.screening;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -127,19 +126,6 @@ class ScreeningServiceTest {
     }
 
     @Test
-    void schedule_locksTheRoomBeforeCheckingOverlaps() {
-        givenMovieAndRoom();
-        when(screenings.save(any(Screening.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        service.schedule(request());
-
-        var order = inOrder(rooms, screenings);
-        order.verify(rooms).findByIdForUpdate(1L);
-        order.verify(screenings).existsOverlapping(any(), any(), any());
-    }
-
-    @Test
     void schedule_unknownMovie_throwsNotFound() {
         when(movies.findById(7L)).thenReturn(Optional.empty());
 
@@ -152,7 +138,7 @@ class ScreeningServiceTest {
     @Test
     void schedule_unknownRoom_throwsNotFound() {
         when(movies.findById(7L)).thenReturn(Optional.of(dune));
-        when(rooms.findByIdForUpdate(1L)).thenReturn(Optional.empty());
+        when(rooms.findById(1L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.schedule(request()))
                 .isInstanceOf(RoomNotFoundException.class)
@@ -162,7 +148,7 @@ class ScreeningServiceTest {
 
     private void givenMovieAndRoom() {
         when(movies.findById(7L)).thenReturn(Optional.of(dune));
-        when(rooms.findByIdForUpdate(1L)).thenReturn(Optional.of(room1));
+        when(rooms.findById(1L)).thenReturn(Optional.of(room1));
     }
 
     private static ScreeningRequest request() {

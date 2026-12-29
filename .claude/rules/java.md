@@ -35,15 +35,17 @@ Only what is specific to cinema-api; standard Java and Spring practice is assume
   Write changes with `saveAndFlush` so a stale version fails inside the service call.
 - Never log a customer email.
 
-## Concurrency (seat sales, scheduling)
+## Seat sales
 
 - Lock the screening with a pessimistic lock (`SELECT … FOR UPDATE`) inside the purchase
   transaction. The unique constraint on `tickets (screening_id, seat_row, seat_number)` is the
   last safety net: translate its violation into a `ConflictException`.
-- A check-then-insert guarded by a row lock (`findByIdForUpdate`, then a plain query) must run
-  with `@Transactional(isolation = Isolation.READ_COMMITTED)`. Under MySQL's default REPEATABLE
-  READ the check reads the snapshot taken before waiting for the lock and misses what the other
-  request committed. See `ScreeningService.schedule` and `ScreeningConcurrencyTest`.
+- Run the purchase with `@Transactional(isolation = Isolation.READ_COMMITTED)`: under MySQL's
+  default REPEATABLE READ, the sold-seats check after waiting for the screening lock reads the
+  snapshot taken before the wait and misses tickets another buyer just committed. Prove it with
+  an `[it]` test that starts two purchases at once.
+- Scheduling screenings has no lock: there is a single manager, so concurrent scheduling of the
+  same room is not expected.
 
 ## Checks
 
