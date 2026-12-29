@@ -18,8 +18,8 @@ docker compose up -d          # MySQL 8
 ## API
 
 > **Status: in progress.** Implemented so far: the movie catalogue (`GET`, `POST /movies`;
-> `GET`, `PUT`, `DELETE /movies/{id}`) and rooms (`GET`, `POST /rooms`). The rest of this
-> section is the API planned in
+> `GET`, `PUT`, `DELETE /movies/{id}`), rooms (`GET`, `POST /rooms`) and scheduling screenings
+> (`POST /screenings`). The rest of this section is the API planned in
 > [`TASKS.md`](TASKS.md) and is updated as each use case is delivered. For what is implemented,
 > Swagger UI is the source of truth.
 
@@ -156,7 +156,9 @@ name.
 { "movieId": 7, "roomId": 1, "startTime": "2026-12-18T20:30:00", "price": 8.50 }
 ```
 
-`endTime` is calculated as start + movie duration + cleaning time (15 min by default).
+`endTime` is calculated as start + movie duration + cleaning time: 15 minutes by default, set per
+environment with the `CINEMA_CLEANING_MINUTES` environment variable. A screening may start exactly
+when the previous one in the room ends (back-to-back), but not earlier.
 Errors: `400` missing/invalid price, `404` unknown movie or room, `409` overlaps another screening
 in the same room, `422` start in the past or inactive movie.
 
