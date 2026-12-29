@@ -18,7 +18,8 @@ docker compose up -d          # MySQL 8
 ## API
 
 > **Status: in progress.** Implemented so far: the movie catalogue (`GET`, `POST /movies`;
-> `GET`, `PUT`, `DELETE /movies/{id}`). The rest of this section is the API planned in
+> `GET`, `PUT`, `DELETE /movies/{id}`) and rooms (`GET`, `POST /rooms`). The rest of this
+> section is the API planned in
 > [`TASKS.md`](TASKS.md) and is updated as each use case is delivered. For what is implemented,
 > Swagger UI is the source of truth.
 
@@ -141,7 +142,11 @@ Future screenings sorted by time. Default range: next 14 days. Error: `404` unkn
 { "name": "Room 1", "seatRows": 10, "seatsPerRow": 12 }
 ```
 
-Errors: `400` rows/seats ≤ 0, `409` duplicate name. **GET /rooms** → `200 OK`: array of rooms.
+Response: the room with its `id`. Rows and seats per row must be positive and at most 30 and 40
+by default; set the environment variables `CINEMA_MAX_SEAT_ROWS` and `CINEMA_MAX_SEATS_PER_ROW` to
+change them without a code change (restart the app). Errors: `400` missing or invalid
+fields, `409` duplicate name (case-insensitive). **GET /rooms** → `200 OK`: array of rooms sorted by
+name.
 
 ### Screenings
 

@@ -1,5 +1,6 @@
 package com.cinema.api.movie;
 
+import com.cinema.api.error.UniqueConstraints;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -41,16 +42,11 @@ public class MovieService {
         try {
             return movies.saveAndFlush(movie);
         } catch (DataIntegrityViolationException ex) {
-            if (violates(ex, TITLE_CONSTRAINT)) {
+            if (UniqueConstraints.isViolated(ex, TITLE_CONSTRAINT)) {
                 throw new MovieTitleAlreadyExistsException(movie.getTitle());
             }
             throw ex;
         }
-    }
-
-    private static boolean violates(DataIntegrityViolationException ex, String constraint) {
-        String message = ex.getMostSpecificCause().getMessage();
-        return message != null && message.contains(constraint);
     }
 
     @Transactional(readOnly = true)
