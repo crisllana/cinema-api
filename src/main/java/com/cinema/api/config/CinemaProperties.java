@@ -4,7 +4,7 @@ import java.time.ZoneId;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
-// Cinema settings under the "cinema." prefix in application.properties
+// Cinema settings: cinema.* properties or CINEMA_* environment variables (which take precedence)
 @ConfigurationProperties("cinema")
 public record CinemaProperties(
         // Time zone of the cinema: "today" and screening times are interpreted in it
