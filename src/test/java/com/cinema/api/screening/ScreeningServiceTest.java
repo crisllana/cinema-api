@@ -86,6 +86,20 @@ class ScreeningServiceTest {
     }
 
     @Test
+    void schedule_startWithSeconds_isTruncatedToTheMinute() {
+        givenMovieAndRoom();
+        when(screenings.save(any(Screening.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        var request =
+                new ScreeningRequest(7L, 1L, START.plusSeconds(59).plusNanos(700_000_000), null);
+
+        ScreeningResponse response = service.schedule(request);
+
+        assertThat(response.startTime()).isEqualTo(START);
+        assertThat(response.endTime()).isEqualTo(LocalDateTime.of(2026, 12, 20, 23, 31));
+    }
+
+    @Test
     void schedule_overlapsAnotherScreeningInTheRoom_throwsConflictWithoutSaving() {
         givenMovieAndRoom();
         when(screenings.existsOverlapping(any(), any(), any())).thenReturn(true);

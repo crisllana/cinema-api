@@ -158,7 +158,8 @@ name.
 
 `endTime` is calculated as start + movie duration + cleaning time: 15 minutes by default, set per
 environment with the `CINEMA_CLEANING_MINUTES` environment variable. A screening may start exactly
-when the previous one in the room ends (back-to-back), but not earlier.
+when the previous one in the room ends (back-to-back), but not earlier. Times are scheduled to the
+minute: seconds in `startTime` are dropped.
 Errors: `400` missing/invalid price, `404` unknown movie or room, `409` overlaps another screening
 in the same room, `422` start in the past or inactive movie.
 

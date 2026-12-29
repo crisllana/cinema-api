@@ -8,6 +8,7 @@ import com.cinema.api.room.Room;
 import com.cinema.api.room.RoomNotFoundException;
 import com.cinema.api.room.RoomRepository;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,7 +46,9 @@ public class ScreeningService {
                 rooms.findByIdForUpdate(request.roomId())
                         .orElseThrow(() -> new RoomNotFoundException(request.roomId()));
 
-        LocalDateTime start = request.startTime();
+        // Screenings are scheduled to the minute; seconds would be rounded by the DATETIME column
+        // and the response would no longer match what is stored
+        LocalDateTime start = request.startTime().truncatedTo(ChronoUnit.MINUTES);
         LocalDateTime end =
                 start.plusMinutes(movie.getDurationMinutes() + properties.cleaningMinutes());
         if (screenings.existsOverlapping(room.getId(), start, end)) {
