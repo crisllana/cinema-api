@@ -142,8 +142,9 @@ Future screenings sorted by time. Default range: next 14 days. Error: `404` unkn
 { "name": "Room 1", "seatRows": 10, "seatsPerRow": 12 }
 ```
 
-Response: the room with its `id`. Rows and seats per row must be positive and at most
-`cinema.max-seat-rows` (30) and `cinema.max-seats-per-row` (40). Errors: `400` missing or invalid
+Response: the room with its `id`. Rows and seats per row must be positive and at most 30 and 40
+by default; set the environment variables `CINEMA_MAX_SEAT_ROWS` and `CINEMA_MAX_SEATS_PER_ROW` to
+change them without a code change (restart the app). Errors: `400` missing or invalid
 fields, `409` duplicate name (case-insensitive). **GET /rooms** → `200 OK`: array of rooms sorted by
 name.
 

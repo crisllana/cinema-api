@@ -7,7 +7,8 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-// Rows and seats per row may not exceed cinema.max-seat-rows / cinema.max-seats-per-row.
+// Rows and seats per row may not exceed the configured maximum (CinemaProperties:
+// CINEMA_MAX_SEAT_ROWS / CINEMA_MAX_SEATS_PER_ROW, 30 / 40 by default).
 // A class-level constraint because the limits come from configuration, not from constants.
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
